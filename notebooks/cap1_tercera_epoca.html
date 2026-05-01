@@ -1,0 +1,912 @@
+
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+    <title>Capitulo 1: Continuacion manual — Tercera epoca &#8212; Neural Networks: XOR Training from Scratch</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+<link href="../_static/styles/bootstrap.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+
+  
+  <link href="../_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css" />
+    <link rel="stylesheet" href="../_static/styles/sphinx-book-theme.css?digest=14f4ca6b54d191a8c7657f6c759bf11a5fb86285" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.4510f1fc1dee50b3e5859aac5469c37c29e427902b24a333a5f9fcb2f0b3ac41.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/design-style.4045f2051d55cab465a707391d5b2007.min.css" />
+  
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b" />
+  <script src="../_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
+
+    <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
+    <script src="../_static/jquery.js"></script>
+    <script src="../_static/underscore.js"></script>
+    <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
+    <script src="../_static/doctools.js"></script>
+    <script src="../_static/clipboard.min.js"></script>
+    <script src="../_static/copybutton.js"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?digest=5a5c038af52cf7bc1a1ec88eea08e6366ee68824"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/design-tabs.js"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"
+const thebe_selector = ".thebe,.cell"
+const thebe_selector_input = "pre"
+const thebe_selector_output = ".output, .cell_output"
+</script>
+    <script async="async" src="../_static/sphinx-thebe.js"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'notebooks/cap1_tercera_epoca';</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Capitulo 3: Analisis grafico del proceso de entrenamiento" href="cap3_graficas.html" />
+    <link rel="prev" title="Neural Networks: XOR Training from Scratch" href="../intro.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <input type="checkbox"
+          class="sidebar-toggle"
+          id="pst-primary-sidebar-checkbox"/>
+  <label class="overlay overlay-primary" for="pst-primary-sidebar-checkbox"></label>
+  
+  <input type="checkbox"
+          class="sidebar-toggle"
+          id="pst-secondary-sidebar-checkbox"/>
+  <label class="overlay overlay-secondary" for="pst-secondary-sidebar-checkbox"></label>
+  
+  <div class="search-button__wrapper">
+    <div class="search-button__overlay"></div>
+    <div class="search-button__search-container">
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         id="search-input"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form></div>
+  </div>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <div class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../intro.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Neural Networks: XOR Training from Scratch</p>
+  
+</a></div>
+        <div class="sidebar-primary-item"><nav class="bd-links" id="bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../intro.html">
+                    Neural Networks: XOR Training from Scratch
+                </a>
+            </li>
+        </ul>
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Capitulo 1: Continuacion manual — Tercera epoca</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cap3_graficas.html">Capitulo 3: Analisis grafico del proceso de entrenamiento</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cap4_sensibilidad.html">Capitulo 4: Sensibilidad a parametros iniciales</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cap5_dos_observaciones.html">Capitulo 5: Entrenamiento con dos observaciones XOR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cap6_comparacion.html">Capitulo 6: Comparacion e interpretacion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cap7_reflexion.html">Capitulo 7: Reflexion conceptual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cap8_xor_completo.html">Capitulo 8: Tabla XOR completa — 4 observaciones</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+  </div>
+  
+  <div id="rtd-footer-container"></div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><label class="sidebar-toggle primary-toggle btn btn-sm" for="__primary" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</label></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../_sources/notebooks/cap1_tercera_epoca.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<script>
+document.write(`
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
+  </button>
+`);
+</script>
+
+
+<script>
+document.write(`
+  <button class="btn btn-sm pst-navbar-icon search-button search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+  </button>
+`);
+</script>
+<label class="sidebar-toggle secondary-toggle btn btn-sm" for="__secondary"title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</label>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Capitulo 1: Continuacion manual — Tercera epoca</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuracion-y-funciones-base">Configuracion y funciones base</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#epocas-1-y-2-reproduccion-para-obtener-parametros-de-partida">Epocas 1 y 2 — reproduccion para obtener parametros de partida</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tercera-epoca-forward-pass-detallado">Tercera epoca — Forward pass detallado</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#backpropagation-errores-locales-y-gradientes">Backpropagation — errores locales y gradientes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#actualizacion-de-parametros">Actualizacion de parametros</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tabla-comparativa-epocas-1-2-y-3">Tabla comparativa — epocas 1, 2 y 3</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="capitulo-1-continuacion-manual-tercera-epoca">
+<h1>Capitulo 1: Continuacion manual — Tercera epoca<a class="headerlink" href="#capitulo-1-continuacion-manual-tercera-epoca" title="Permalink to this heading">#</a></h1>
+<section id="configuracion-y-funciones-base">
+<h2>Configuracion y funciones base<a class="headerlink" href="#configuracion-y-funciones-base" title="Permalink to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s1">&#39;ignore&#39;</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sigmoid</span><span class="p">(</span><span class="n">z</span><span class="p">):</span>
+    <span class="k">return</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">z</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sigmoid_deriv</span><span class="p">(</span><span class="n">z</span><span class="p">):</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">sigmoid</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">s</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">s</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">loss_mse</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">y_hat</span><span class="p">):</span>
+    <span class="k">return</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">y</span> <span class="o">-</span> <span class="n">y_hat</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">forward_pass</span><span class="p">(</span><span class="n">x1</span><span class="p">,</span> <span class="n">x2</span><span class="p">,</span> <span class="n">W1</span><span class="p">,</span> <span class="n">b1</span><span class="p">,</span> <span class="n">W2</span><span class="p">,</span> <span class="n">b2</span><span class="p">):</span>
+    <span class="n">z1</span> <span class="o">=</span> <span class="n">W1</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">x1</span> <span class="o">+</span> <span class="n">W1</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">x2</span> <span class="o">+</span> <span class="n">b1</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">z2</span> <span class="o">=</span> <span class="n">W1</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">x1</span> <span class="o">+</span> <span class="n">W1</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">x2</span> <span class="o">+</span> <span class="n">b1</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">h1</span> <span class="o">=</span> <span class="n">sigmoid</span><span class="p">(</span><span class="n">z1</span><span class="p">)</span>
+    <span class="n">h2</span> <span class="o">=</span> <span class="n">sigmoid</span><span class="p">(</span><span class="n">z2</span><span class="p">)</span>
+    <span class="n">z3</span> <span class="o">=</span> <span class="n">W2</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">h1</span> <span class="o">+</span> <span class="n">W2</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">h2</span> <span class="o">+</span> <span class="n">b2</span>
+    <span class="n">y_hat</span> <span class="o">=</span> <span class="n">sigmoid</span><span class="p">(</span><span class="n">z3</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">z1</span><span class="p">,</span> <span class="n">z2</span><span class="p">,</span> <span class="n">h1</span><span class="p">,</span> <span class="n">h2</span><span class="p">,</span> <span class="n">z3</span><span class="p">,</span> <span class="n">y_hat</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">backward_pass</span><span class="p">(</span><span class="n">x1</span><span class="p">,</span> <span class="n">x2</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z1</span><span class="p">,</span> <span class="n">z2</span><span class="p">,</span> <span class="n">h1</span><span class="p">,</span> <span class="n">h2</span><span class="p">,</span> <span class="n">z3</span><span class="p">,</span> <span class="n">y_hat</span><span class="p">,</span> <span class="n">W1</span><span class="p">,</span> <span class="n">W2</span><span class="p">):</span>
+    <span class="n">delta3</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="n">y</span> <span class="o">-</span> <span class="n">y_hat</span><span class="p">)</span> <span class="o">*</span> <span class="n">sigmoid_deriv</span><span class="p">(</span><span class="n">z3</span><span class="p">)</span>
+    <span class="n">dW2_1</span>  <span class="o">=</span> <span class="n">delta3</span> <span class="o">*</span> <span class="n">h1</span>
+    <span class="n">dW2_2</span>  <span class="o">=</span> <span class="n">delta3</span> <span class="o">*</span> <span class="n">h2</span>
+    <span class="n">db2</span>    <span class="o">=</span> <span class="n">delta3</span>
+    <span class="n">delta1</span> <span class="o">=</span> <span class="n">delta3</span> <span class="o">*</span> <span class="n">W2</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">sigmoid_deriv</span><span class="p">(</span><span class="n">z1</span><span class="p">)</span>
+    <span class="n">delta2</span> <span class="o">=</span> <span class="n">delta3</span> <span class="o">*</span> <span class="n">W2</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">sigmoid_deriv</span><span class="p">(</span><span class="n">z2</span><span class="p">)</span>
+    <span class="n">dW1_11</span> <span class="o">=</span> <span class="n">delta1</span> <span class="o">*</span> <span class="n">x1</span><span class="p">;</span>  <span class="n">dW1_12</span> <span class="o">=</span> <span class="n">delta1</span> <span class="o">*</span> <span class="n">x2</span>
+    <span class="n">dW1_21</span> <span class="o">=</span> <span class="n">delta2</span> <span class="o">*</span> <span class="n">x1</span><span class="p">;</span>  <span class="n">dW1_22</span> <span class="o">=</span> <span class="n">delta2</span> <span class="o">*</span> <span class="n">x2</span>
+    <span class="n">db1_1</span>  <span class="o">=</span> <span class="n">delta1</span><span class="p">;</span>        <span class="n">db1_2</span>  <span class="o">=</span> <span class="n">delta2</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">delta3</span><span class="p">,</span> <span class="n">delta1</span><span class="p">,</span> <span class="n">delta2</span><span class="p">,</span>
+            <span class="n">dW2_1</span><span class="p">,</span> <span class="n">dW2_2</span><span class="p">,</span> <span class="n">db2</span><span class="p">,</span>
+            <span class="n">dW1_11</span><span class="p">,</span> <span class="n">dW1_12</span><span class="p">,</span> <span class="n">dW1_21</span><span class="p">,</span> <span class="n">dW1_22</span><span class="p">,</span> <span class="n">db1_1</span><span class="p">,</span> <span class="n">db1_2</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update_params</span><span class="p">(</span><span class="n">W1</span><span class="p">,</span> <span class="n">b1</span><span class="p">,</span> <span class="n">W2</span><span class="p">,</span> <span class="n">b2</span><span class="p">,</span> <span class="n">grads</span><span class="p">,</span> <span class="n">eta</span><span class="p">):</span>
+    <span class="p">(</span><span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span>
+     <span class="n">dW2_1</span><span class="p">,</span> <span class="n">dW2_2</span><span class="p">,</span> <span class="n">db2</span><span class="p">,</span>
+     <span class="n">dW1_11</span><span class="p">,</span> <span class="n">dW1_12</span><span class="p">,</span> <span class="n">dW1_21</span><span class="p">,</span> <span class="n">dW1_22</span><span class="p">,</span> <span class="n">db1_1</span><span class="p">,</span> <span class="n">db1_2</span><span class="p">)</span> <span class="o">=</span> <span class="n">grads</span>
+    <span class="n">W1_new</span> <span class="o">=</span> <span class="n">W1</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">W1_new</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">-=</span> <span class="n">eta</span> <span class="o">*</span> <span class="n">dW1_11</span>
+    <span class="n">W1_new</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span> <span class="o">-=</span> <span class="n">eta</span> <span class="o">*</span> <span class="n">dW1_12</span>
+    <span class="n">W1_new</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">-=</span> <span class="n">eta</span> <span class="o">*</span> <span class="n">dW1_21</span>
+    <span class="n">W1_new</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span> <span class="o">-=</span> <span class="n">eta</span> <span class="o">*</span> <span class="n">dW1_22</span>
+    <span class="n">b1_new</span> <span class="o">=</span> <span class="n">b1</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">b1_new</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-=</span> <span class="n">eta</span> <span class="o">*</span> <span class="n">db1_1</span>
+    <span class="n">b1_new</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-=</span> <span class="n">eta</span> <span class="o">*</span> <span class="n">db1_2</span>
+    <span class="n">W2_new</span> <span class="o">=</span> <span class="n">W2</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">W2_new</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-=</span> <span class="n">eta</span> <span class="o">*</span> <span class="n">dW2_1</span>
+    <span class="n">W2_new</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-=</span> <span class="n">eta</span> <span class="o">*</span> <span class="n">dW2_2</span>
+    <span class="n">b2_new</span> <span class="o">=</span> <span class="n">b2</span> <span class="o">-</span> <span class="n">eta</span> <span class="o">*</span> <span class="n">db2</span>
+    <span class="k">return</span> <span class="n">W1_new</span><span class="p">,</span> <span class="n">b1_new</span><span class="p">,</span> <span class="n">W2_new</span><span class="p">,</span> <span class="n">b2_new</span>
+
+<span class="c1"># Parametros iniciales del ejercicio</span>
+<span class="n">W1_0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.3</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span>  <span class="mf">0.8</span><span class="p">]])</span>
+<span class="n">b1_0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.1</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.1</span><span class="p">])</span>
+<span class="n">W2_0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.6</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">])</span>
+<span class="n">b2_0</span> <span class="o">=</span> <span class="mf">0.2</span>
+<span class="n">x1</span><span class="p">,</span> <span class="n">x2</span><span class="p">,</span> <span class="n">y_true</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span>
+<span class="n">eta</span> <span class="o">=</span> <span class="mf">0.5</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Python     : </span><span class="si">{</span><span class="n">sys</span><span class="o">.</span><span class="n">version</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;numpy      : </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;pandas     : </span><span class="si">{</span><span class="n">pd</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;matplotlib : </span><span class="si">{</span><span class="n">matplotlib</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;seaborn    : </span><span class="si">{</span><span class="n">sns</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Sin keras, tensorflow, torch ni sklearn.&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Parametros iniciales cargados.&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  W1 = </span><span class="si">{</span><span class="n">W1_0</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  b1 = </span><span class="si">{</span><span class="n">b1_0</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  W2 = </span><span class="si">{</span><span class="n">W2_0</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  b2 = </span><span class="si">{</span><span class="n">b2_0</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  eta = </span><span class="si">{</span><span class="n">eta</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  Observacion: x1=</span><span class="si">{</span><span class="n">x1</span><span class="si">}</span><span class="s1">, x2=</span><span class="si">{</span><span class="n">x2</span><span class="si">}</span><span class="s1">, y=</span><span class="si">{</span><span class="n">y_true</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Python     : 3.12.3
+numpy      : 1.26.4
+pandas     : 2.2.2
+matplotlib : 3.10.8
+seaborn    : 0.13.2
+Sin keras, tensorflow, torch ni sklearn.
+Parametros iniciales cargados.
+  W1 = [[ 0.5 -0.3]
+ [ 0.2  0.8]]
+  b1 = [ 0.1 -0.1]
+  W2 = [ 0.6 -0.5]
+  b2 = 0.2
+  eta = 0.5
+  Observacion: x1=0.0, x2=1.0, y=1.0
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="epocas-1-y-2-reproduccion-para-obtener-parametros-de-partida">
+<h2>Epocas 1 y 2 — reproduccion para obtener parametros de partida<a class="headerlink" href="#epocas-1-y-2-reproduccion-para-obtener-parametros-de-partida" title="Permalink to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Reproducir epocas 1 y 2 para obtener parametros al inicio de la epoca 3</span>
+<span class="n">W1</span> <span class="o">=</span> <span class="n">W1_0</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">b1</span> <span class="o">=</span> <span class="n">b1_0</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">W2</span> <span class="o">=</span> <span class="n">W2_0</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">b2</span> <span class="o">=</span> <span class="n">b2_0</span>
+
+<span class="k">for</span> <span class="n">ep</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span>
+    <span class="n">z1</span><span class="p">,</span> <span class="n">z2</span><span class="p">,</span> <span class="n">h1</span><span class="p">,</span> <span class="n">h2</span><span class="p">,</span> <span class="n">z3</span><span class="p">,</span> <span class="n">y_hat</span> <span class="o">=</span> <span class="n">forward_pass</span><span class="p">(</span><span class="n">x1</span><span class="p">,</span> <span class="n">x2</span><span class="p">,</span> <span class="n">W1</span><span class="p">,</span> <span class="n">b1</span><span class="p">,</span> <span class="n">W2</span><span class="p">,</span> <span class="n">b2</span><span class="p">)</span>
+    <span class="n">L</span> <span class="o">=</span> <span class="n">loss_mse</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">y_hat</span><span class="p">)</span>
+    <span class="n">grads</span> <span class="o">=</span> <span class="n">backward_pass</span><span class="p">(</span><span class="n">x1</span><span class="p">,</span> <span class="n">x2</span><span class="p">,</span> <span class="n">y_true</span><span class="p">,</span> <span class="n">z1</span><span class="p">,</span> <span class="n">z2</span><span class="p">,</span> <span class="n">h1</span><span class="p">,</span> <span class="n">h2</span><span class="p">,</span> <span class="n">z3</span><span class="p">,</span> <span class="n">y_hat</span><span class="p">,</span> <span class="n">W1</span><span class="p">,</span> <span class="n">W2</span><span class="p">)</span>
+    <span class="n">W1</span><span class="p">,</span> <span class="n">b1</span><span class="p">,</span> <span class="n">W2</span><span class="p">,</span> <span class="n">b2</span> <span class="o">=</span> <span class="n">update_params</span><span class="p">(</span><span class="n">W1</span><span class="p">,</span> <span class="n">b1</span><span class="p">,</span> <span class="n">W2</span><span class="p">,</span> <span class="n">b2</span><span class="p">,</span> <span class="n">grads</span><span class="p">,</span> <span class="n">eta</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Epoca </span><span class="si">{</span><span class="n">ep</span><span class="si">}</span><span class="s1">: y_hat=</span><span class="si">{</span><span class="n">y_hat</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">  L=</span><span class="si">{</span><span class="n">L</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;=== PARAMETROS AL INICIO DE LA EPOCA 3 (fin de epoca 2) ===&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  W1 =</span><span class="se">\n</span><span class="si">{</span><span class="n">W1</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  b1 = </span><span class="si">{</span><span class="n">b1</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  W2 = </span><span class="si">{</span><span class="n">W2</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  b2 = </span><span class="si">{</span><span class="n">b2</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Epoca 1: y_hat=0.533949  L=0.108602
+Epoca 2: y_hat=0.558635  L=0.097402
+
+=== PARAMETROS AL INICIO DE LA EPOCA 3 (fin de epoca 2) ===
+  W1 =
+[[ 0.5        -0.28294209]
+ [ 0.2         0.78798329]]
+  b1 = [ 0.11705791 -0.11201671]
+  W2 = [ 0.65083068 -0.42505133]
+  b2 = 0.312400
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="tercera-epoca-forward-pass-detallado">
+<h2>Tercera epoca — Forward pass detallado<a class="headerlink" href="#tercera-epoca-forward-pass-detallado" title="Permalink to this heading">#</a></h2>
+<p><strong>Capa oculta:</strong>
+$<span class="math notranslate nohighlight">\(z_1 = w_{11}x_1 + w_{12}x_2 + b_1, \quad h_1 = \sigma(z_1)\)</span><span class="math notranslate nohighlight">\(
+\)</span><span class="math notranslate nohighlight">\(z_2 = w_{21}x_1 + w_{22}x_2 + b_2, \quad h_2 = \sigma(z_2)\)</span>$</p>
+<p><strong>Capa de salida:</strong>
+$<span class="math notranslate nohighlight">\(z_3 = w_{31}h_1 + w_{32}h_2 + b_3, \quad \hat{y} = \sigma(z_3)\)</span>$</p>
+<p><strong>Perdida:</strong> <span class="math notranslate nohighlight">\(L = \frac{1}{2}(y - \hat{y})^2\)</span></p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># === TERCERA EPOCA — FORWARD PASS DETALLADO ===</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;=== TERCERA EPOCA — FORWARD PASS ===&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">()</span>
+
+<span class="c1"># Capa oculta</span>
+<span class="n">z1_ep3</span> <span class="o">=</span> <span class="n">W1</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">x1</span> <span class="o">+</span> <span class="n">W1</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">x2</span> <span class="o">+</span> <span class="n">b1</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">z2_ep3</span> <span class="o">=</span> <span class="n">W1</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">x1</span> <span class="o">+</span> <span class="n">W1</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">x2</span> <span class="o">+</span> <span class="n">b1</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;CAPA OCULTA:&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;z1 = w11*x1 + w12*x2 + b1[0]&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;   = </span><span class="si">{</span><span class="n">W1</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">*</span><span class="si">{</span><span class="n">x1</span><span class="si">}</span><span class="s1"> + </span><span class="si">{</span><span class="n">W1</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">*</span><span class="si">{</span><span class="n">x2</span><span class="si">}</span><span class="s1"> + </span><span class="si">{</span><span class="n">b1</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;   = </span><span class="si">{</span><span class="n">z1_ep3</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;z2 = w21*x1 + w22*x2 + b1[1]&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;   = </span><span class="si">{</span><span class="n">W1</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">*</span><span class="si">{</span><span class="n">x1</span><span class="si">}</span><span class="s1"> + </span><span class="si">{</span><span class="n">W1</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">*</span><span class="si">{</span><span class="n">x2</span><span class="si">}</span><span class="s1"> + </span><span class="si">{</span><span class="n">b1</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;   = </span><span class="si">{</span><span class="n">z2_ep3</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">()</span>
+
+<span class="n">h1_ep3</span> <span class="o">=</span> <span class="n">sigmoid</span><span class="p">(</span><span class="n">z1_ep3</span><span class="p">)</span>
+<span class="n">h2_ep3</span> <span class="o">=</span> <span class="n">sigmoid</span><span class="p">(</span><span class="n">z2_ep3</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;h1 = sigmoid(z1) = sigmoid(</span><span class="si">{</span><span class="n">z1_ep3</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">) = </span><span class="si">{</span><span class="n">h1_ep3</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;h2 = sigmoid(z2) = sigmoid(</span><span class="si">{</span><span class="n">z2_ep3</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">) = </span><span class="si">{</span><span class="n">h2_ep3</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">()</span>
+
+<span class="c1"># Capa de salida</span>
+<span class="n">z3_ep3</span>   <span class="o">=</span> <span class="n">W2</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">h1_ep3</span> <span class="o">+</span> <span class="n">W2</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">h2_ep3</span> <span class="o">+</span> <span class="n">b2</span>
+<span class="n">yhat_ep3</span> <span class="o">=</span> <span class="n">sigmoid</span><span class="p">(</span><span class="n">z3_ep3</span><span class="p">)</span>
+<span class="n">L_ep3</span>    <span class="o">=</span> <span class="n">loss_mse</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">yhat_ep3</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;CAPA DE SALIDA:&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;z3 = w31*h1 + w32*h2 + b2&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;   = </span><span class="si">{</span><span class="n">W2</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">*</span><span class="si">{</span><span class="n">h1_ep3</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1"> + </span><span class="si">{</span><span class="n">W2</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">*</span><span class="si">{</span><span class="n">h2_ep3</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1"> + </span><span class="si">{</span><span class="n">b2</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;   = </span><span class="si">{</span><span class="n">z3_ep3</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;y_hat = sigmoid(z3) = sigmoid(</span><span class="si">{</span><span class="n">z3_ep3</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">) = </span><span class="si">{</span><span class="n">yhat_ep3</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;PERDIDA:&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;L = 0.5*(y - y_hat)^2 = 0.5*(</span><span class="si">{</span><span class="n">y_true</span><span class="si">}</span><span class="s1"> - </span><span class="si">{</span><span class="n">yhat_ep3</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">)^2 = </span><span class="si">{</span><span class="n">L_ep3</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Interpretacion: y_hat=</span><span class="si">{</span><span class="n">yhat_ep3</span><span class="si">:</span><span class="s1">.4f</span><span class="si">}</span><span class="s1"> vs target y=1.0  |error|=</span><span class="si">{</span><span class="nb">abs</span><span class="p">(</span><span class="n">y_true</span><span class="o">-</span><span class="n">yhat_ep3</span><span class="p">)</span><span class="si">:</span><span class="s1">.4f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>=== TERCERA EPOCA — FORWARD PASS ===
+
+CAPA OCULTA:
+z1 = w11*x1 + w12*x2 + b1[0]
+   = 0.500000*0.0 + -0.282942*1.0 + 0.117058
+   = -0.165884
+
+z2 = w21*x1 + w22*x2 + b1[1]
+   = 0.200000*0.0 + 0.787983*1.0 + -0.112017
+   = 0.675967
+
+h1 = sigmoid(z1) = sigmoid(-0.165884) = 0.458624
+h2 = sigmoid(z2) = sigmoid(0.675967) = 0.662838
+
+CAPA DE SALIDA:
+z3 = w31*h1 + w32*h2 + b2
+   = 0.650831*0.458624 + -0.425051*0.662838 + 0.312400
+   = 0.329146
+
+y_hat = sigmoid(z3) = sigmoid(0.329146) = 0.581552
+
+PERDIDA:
+L = 0.5*(y - y_hat)^2 = 0.5*(1.0 - 0.581552)^2 = 0.087550
+
+Interpretacion: y_hat=0.5816 vs target y=1.0  |error|=0.4184
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="backpropagation-errores-locales-y-gradientes">
+<h2>Backpropagation — errores locales y gradientes<a class="headerlink" href="#backpropagation-errores-locales-y-gradientes" title="Permalink to this heading">#</a></h2>
+<div class="math notranslate nohighlight">
+\[\delta_3 = -(y-\hat{y})\cdot\hat{y}(1-\hat{y})\]</div>
+<div class="math notranslate nohighlight">
+\[\delta_1 = \delta_3 \cdot w_{31} \cdot h_1(1-h_1), \quad\delta_2 = \delta_3 \cdot w_{32} \cdot h_2(1-h_2)\]</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># === BACKPROPAGATION — TERCERA EPOCA ===</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;=== BACKPROPAGATION — TERCERA EPOCA ===&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">()</span>
+
+<span class="c1"># Errores locales (deltas)</span>
+<span class="n">delta3</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="n">y_true</span> <span class="o">-</span> <span class="n">yhat_ep3</span><span class="p">)</span> <span class="o">*</span> <span class="n">sigmoid_deriv</span><span class="p">(</span><span class="n">z3_ep3</span><span class="p">)</span>
+<span class="n">delta1</span> <span class="o">=</span> <span class="n">delta3</span> <span class="o">*</span> <span class="n">W2</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">sigmoid_deriv</span><span class="p">(</span><span class="n">z1_ep3</span><span class="p">)</span>
+<span class="n">delta2</span> <span class="o">=</span> <span class="n">delta3</span> <span class="o">*</span> <span class="n">W2</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">sigmoid_deriv</span><span class="p">(</span><span class="n">z2_ep3</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;ERRORES LOCALES (deltas):&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;delta3 = -(y - y_hat) * sigmoid_deriv(z3)&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;       = -(</span><span class="si">{</span><span class="n">y_true</span><span class="si">}</span><span class="s1"> - </span><span class="si">{</span><span class="n">yhat_ep3</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">) * </span><span class="si">{</span><span class="n">sigmoid_deriv</span><span class="p">(</span><span class="n">z3_ep3</span><span class="p">)</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;       = </span><span class="si">{</span><span class="n">delta3</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;delta1 = delta3 * w31 * sigmoid_deriv(z1)&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;       = </span><span class="si">{</span><span class="n">delta3</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1"> * </span><span class="si">{</span><span class="n">W2</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1"> * </span><span class="si">{</span><span class="n">sigmoid_deriv</span><span class="p">(</span><span class="n">z1_ep3</span><span class="p">)</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;       = </span><span class="si">{</span><span class="n">delta1</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;delta2 = delta3 * w32 * sigmoid_deriv(z2)&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;       = </span><span class="si">{</span><span class="n">delta3</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1"> * </span><span class="si">{</span><span class="n">W2</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1"> * </span><span class="si">{</span><span class="n">sigmoid_deriv</span><span class="p">(</span><span class="n">z2_ep3</span><span class="p">)</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;       = </span><span class="si">{</span><span class="n">delta2</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">()</span>
+
+<span class="c1"># Gradientes capa de salida</span>
+<span class="n">dW2_1</span> <span class="o">=</span> <span class="n">delta3</span> <span class="o">*</span> <span class="n">h1_ep3</span>
+<span class="n">dW2_2</span> <span class="o">=</span> <span class="n">delta3</span> <span class="o">*</span> <span class="n">h2_ep3</span>
+<span class="n">db2_g</span> <span class="o">=</span> <span class="n">delta3</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;GRADIENTES CAPA DE SALIDA:&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;dL/dw31 = delta3 * h1 = </span><span class="si">{</span><span class="n">delta3</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1"> * </span><span class="si">{</span><span class="n">h1_ep3</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1"> = </span><span class="si">{</span><span class="n">dW2_1</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;dL/dw32 = delta3 * h2 = </span><span class="si">{</span><span class="n">delta3</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1"> * </span><span class="si">{</span><span class="n">h2_ep3</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1"> = </span><span class="si">{</span><span class="n">dW2_2</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;dL/db3  = delta3      = </span><span class="si">{</span><span class="n">db2_g</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">()</span>
+
+<span class="c1"># Gradientes capa oculta</span>
+<span class="n">dW1_11</span> <span class="o">=</span> <span class="n">delta1</span> <span class="o">*</span> <span class="n">x1</span><span class="p">;</span>  <span class="n">dW1_12</span> <span class="o">=</span> <span class="n">delta1</span> <span class="o">*</span> <span class="n">x2</span>
+<span class="n">dW1_21</span> <span class="o">=</span> <span class="n">delta2</span> <span class="o">*</span> <span class="n">x1</span><span class="p">;</span>  <span class="n">dW1_22</span> <span class="o">=</span> <span class="n">delta2</span> <span class="o">*</span> <span class="n">x2</span>
+<span class="n">db1_1</span>  <span class="o">=</span> <span class="n">delta1</span><span class="p">;</span>        <span class="n">db1_2</span>  <span class="o">=</span> <span class="n">delta2</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;GRADIENTES CAPA OCULTA:&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;dL/dw11=</span><span class="si">{</span><span class="n">dW1_11</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">  dL/dw12=</span><span class="si">{</span><span class="n">dW1_12</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;dL/dw21=</span><span class="si">{</span><span class="n">dW1_21</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">  dL/dw22=</span><span class="si">{</span><span class="n">dW1_22</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;dL/db1 =</span><span class="si">{</span><span class="n">db1_1</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">   dL/db2 =</span><span class="si">{</span><span class="n">db1_2</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>=== BACKPROPAGATION — TERCERA EPOCA ===
+
+ERRORES LOCALES (deltas):
+delta3 = -(y - y_hat) * sigmoid_deriv(z3)
+       = -(1.0 - 0.581552) * 0.243349
+       = -0.101829
+
+delta1 = delta3 * w31 * sigmoid_deriv(z1)
+       = -0.101829 * 0.650831 * 0.248288
+       = -0.016455
+
+delta2 = delta3 * w32 * sigmoid_deriv(z2)
+       = -0.101829 * -0.425051 * 0.223484
+       = 0.009673
+
+GRADIENTES CAPA DE SALIDA:
+dL/dw31 = delta3 * h1 = -0.101829 * 0.458624 = -0.046701
+dL/dw32 = delta3 * h2 = -0.101829 * 0.662838 = -0.067496
+dL/db3  = delta3      = -0.101829
+
+GRADIENTES CAPA OCULTA:
+dL/dw11=-0.000000  dL/dw12=-0.016455
+dL/dw21=0.000000  dL/dw22=0.009673
+dL/db1 =-0.016455   dL/db2 =0.009673
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="actualizacion-de-parametros">
+<h2>Actualizacion de parametros<a class="headerlink" href="#actualizacion-de-parametros" title="Permalink to this heading">#</a></h2>
+<div class="math notranslate nohighlight">
+\[\theta \leftarrow \theta - \eta \cdot \frac{\partial L}{\partial \theta}\]</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># === ACTUALIZACION DE PARAMETROS — FIN EPOCA 3 ===</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;=== ACTUALIZACION DE PARAMETROS ===&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">()</span>
+
+<span class="n">W1_new</span> <span class="o">=</span> <span class="n">W1</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">W1_new</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">-=</span> <span class="n">eta</span> <span class="o">*</span> <span class="n">dW1_11</span>
+<span class="n">W1_new</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span> <span class="o">-=</span> <span class="n">eta</span> <span class="o">*</span> <span class="n">dW1_12</span>
+<span class="n">W1_new</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">-=</span> <span class="n">eta</span> <span class="o">*</span> <span class="n">dW1_21</span>
+<span class="n">W1_new</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span> <span class="o">-=</span> <span class="n">eta</span> <span class="o">*</span> <span class="n">dW1_22</span>
+
+<span class="n">b1_new</span> <span class="o">=</span> <span class="n">b1</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">b1_new</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-=</span> <span class="n">eta</span> <span class="o">*</span> <span class="n">db1_1</span>
+<span class="n">b1_new</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-=</span> <span class="n">eta</span> <span class="o">*</span> <span class="n">db1_2</span>
+
+<span class="n">W2_new</span> <span class="o">=</span> <span class="n">W2</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">W2_new</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-=</span> <span class="n">eta</span> <span class="o">*</span> <span class="n">dW2_1</span>
+<span class="n">W2_new</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-=</span> <span class="n">eta</span> <span class="o">*</span> <span class="n">dW2_2</span>
+
+<span class="n">b2_new</span> <span class="o">=</span> <span class="n">b2</span> <span class="o">-</span> <span class="n">eta</span> <span class="o">*</span> <span class="n">db2_g</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Regla: theta &lt;- theta - eta * gradiente  (eta=</span><span class="si">{</span><span class="n">eta</span><span class="si">}</span><span class="s1">)&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  w11: </span><span class="si">{</span><span class="n">W1</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1"> -&gt; </span><span class="si">{</span><span class="n">W1_new</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">  (delta=</span><span class="si">{</span><span class="o">-</span><span class="n">eta</span><span class="o">*</span><span class="n">dW1_11</span><span class="si">:</span><span class="s1">+.6f</span><span class="si">}</span><span class="s1">)&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  w12: </span><span class="si">{</span><span class="n">W1</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1"> -&gt; </span><span class="si">{</span><span class="n">W1_new</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">  (delta=</span><span class="si">{</span><span class="o">-</span><span class="n">eta</span><span class="o">*</span><span class="n">dW1_12</span><span class="si">:</span><span class="s1">+.6f</span><span class="si">}</span><span class="s1">)&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  w21: </span><span class="si">{</span><span class="n">W1</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1"> -&gt; </span><span class="si">{</span><span class="n">W1_new</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">  (delta=</span><span class="si">{</span><span class="o">-</span><span class="n">eta</span><span class="o">*</span><span class="n">dW1_21</span><span class="si">:</span><span class="s1">+.6f</span><span class="si">}</span><span class="s1">)&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  w22: </span><span class="si">{</span><span class="n">W1</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1"> -&gt; </span><span class="si">{</span><span class="n">W1_new</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">  (delta=</span><span class="si">{</span><span class="o">-</span><span class="n">eta</span><span class="o">*</span><span class="n">dW1_22</span><span class="si">:</span><span class="s1">+.6f</span><span class="si">}</span><span class="s1">)&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  b1 : </span><span class="si">{</span><span class="n">b1</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1"> -&gt; </span><span class="si">{</span><span class="n">b1_new</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  b2 : </span><span class="si">{</span><span class="n">b1</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1"> -&gt; </span><span class="si">{</span><span class="n">b1_new</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  w31: </span><span class="si">{</span><span class="n">W2</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1"> -&gt; </span><span class="si">{</span><span class="n">W2_new</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">  (delta=</span><span class="si">{</span><span class="o">-</span><span class="n">eta</span><span class="o">*</span><span class="n">dW2_1</span><span class="si">:</span><span class="s1">+.6f</span><span class="si">}</span><span class="s1">)&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  w32: </span><span class="si">{</span><span class="n">W2</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1"> -&gt; </span><span class="si">{</span><span class="n">W2_new</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">  (delta=</span><span class="si">{</span><span class="o">-</span><span class="n">eta</span><span class="o">*</span><span class="n">dW2_2</span><span class="si">:</span><span class="s1">+.6f</span><span class="si">}</span><span class="s1">)&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  b3 : </span><span class="si">{</span><span class="n">b2</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1"> -&gt; </span><span class="si">{</span><span class="n">b2_new</span><span class="si">:</span><span class="s1">.6f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>=== ACTUALIZACION DE PARAMETROS ===
+
+Regla: theta &lt;- theta - eta * gradiente  (eta=0.5)
+
+  w11: 0.500000 -&gt; 0.500000  (delta=+0.000000)
+  w12: -0.282942 -&gt; -0.274715  (delta=+0.008227)
+  w21: 0.200000 -&gt; 0.200000  (delta=-0.000000)
+  w22: 0.787983 -&gt; 0.783147  (delta=-0.004836)
+  b1 : 0.117058 -&gt; 0.125285
+  b2 : -0.112017 -&gt; -0.116853
+  w31: 0.650831 -&gt; 0.674181  (delta=+0.023351)
+  w32: -0.425051 -&gt; -0.391303  (delta=+0.033748)
+  b3 : 0.312400 -&gt; 0.363314
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="tabla-comparativa-epocas-1-2-y-3">
+<h2>Tabla comparativa — epocas 1, 2 y 3<a class="headerlink" href="#tabla-comparativa-epocas-1-2-y-3" title="Permalink to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># === TABLA COMPARATIVA EPOCAS 1, 2 y 3 ===</span>
+<span class="n">W1_tmp</span> <span class="o">=</span> <span class="n">W1_0</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">b1_tmp</span> <span class="o">=</span> <span class="n">b1_0</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">W2_tmp</span> <span class="o">=</span> <span class="n">W2_0</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">b2_tmp</span> <span class="o">=</span> <span class="n">b2_0</span>
+
+<span class="n">filas</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">ep</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">):</span>
+    <span class="n">z1t</span><span class="p">,</span> <span class="n">z2t</span><span class="p">,</span> <span class="n">h1t</span><span class="p">,</span> <span class="n">h2t</span><span class="p">,</span> <span class="n">z3t</span><span class="p">,</span> <span class="n">yht</span> <span class="o">=</span> <span class="n">forward_pass</span><span class="p">(</span><span class="n">x1</span><span class="p">,</span> <span class="n">x2</span><span class="p">,</span> <span class="n">W1_tmp</span><span class="p">,</span> <span class="n">b1_tmp</span><span class="p">,</span> <span class="n">W2_tmp</span><span class="p">,</span> <span class="n">b2_tmp</span><span class="p">)</span>
+    <span class="n">Lt</span> <span class="o">=</span> <span class="n">loss_mse</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">yht</span><span class="p">)</span>
+    <span class="n">filas</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+        <span class="s1">&#39;Epoca&#39;</span>    <span class="p">:</span> <span class="n">ep</span><span class="p">,</span>
+        <span class="s1">&#39;z1&#39;</span>      <span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">z1t</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
+        <span class="s1">&#39;z2&#39;</span>      <span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">z2t</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
+        <span class="s1">&#39;h1&#39;</span>      <span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">h1t</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
+        <span class="s1">&#39;h2&#39;</span>      <span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">h2t</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
+        <span class="s1">&#39;z3&#39;</span>      <span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">z3t</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
+        <span class="s1">&#39;y_hat&#39;</span>   <span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">yht</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
+        <span class="s1">&#39;L&#39;</span>       <span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">Lt</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
+        <span class="s1">&#39;|y-yhat|&#39;</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">y_true</span> <span class="o">-</span> <span class="n">yht</span><span class="p">),</span> <span class="mi">6</span><span class="p">),</span>
+    <span class="p">})</span>
+    <span class="n">grads_t</span> <span class="o">=</span> <span class="n">backward_pass</span><span class="p">(</span><span class="n">x1</span><span class="p">,</span> <span class="n">x2</span><span class="p">,</span> <span class="n">y_true</span><span class="p">,</span> <span class="n">z1t</span><span class="p">,</span> <span class="n">z2t</span><span class="p">,</span> <span class="n">h1t</span><span class="p">,</span> <span class="n">h2t</span><span class="p">,</span> <span class="n">z3t</span><span class="p">,</span> <span class="n">yht</span><span class="p">,</span> <span class="n">W1_tmp</span><span class="p">,</span> <span class="n">W2_tmp</span><span class="p">)</span>
+    <span class="n">W1_tmp</span><span class="p">,</span> <span class="n">b1_tmp</span><span class="p">,</span> <span class="n">W2_tmp</span><span class="p">,</span> <span class="n">b2_tmp</span> <span class="o">=</span> <span class="n">update_params</span><span class="p">(</span><span class="n">W1_tmp</span><span class="p">,</span> <span class="n">b1_tmp</span><span class="p">,</span> <span class="n">W2_tmp</span><span class="p">,</span> <span class="n">b2_tmp</span><span class="p">,</span> <span class="n">grads_t</span><span class="p">,</span> <span class="n">eta</span><span class="p">)</span>
+
+<span class="n">df_comp</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">filas</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s1">&#39;Epoca&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Tabla comparativa epocas 1, 2 y 3:&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">df_comp</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Tendencia esperada:&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;  y_hat crece hacia y=1 en cada epoca&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;  L decrece en cada epoca&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;  El algoritmo converge correctamente.&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Tabla comparativa epocas 1, 2 y 3:
+             z1        z2        h1        h2        z3     y_hat         L  |y-yhat|
+Epoca                                                                                
+1     -0.200000  0.700000  0.450166  0.668188  0.136006  0.533949  0.108602  0.466051
+2     -0.182776  0.687143  0.454433  0.665331  0.235624  0.558635  0.097402  0.441365
+3     -0.165884  0.675967  0.458624  0.662838  0.329146  0.581552  0.087550  0.418448
+
+Tendencia esperada:
+  y_hat crece hacia y=1 en cada epoca
+  L decrece en cada epoca
+  El algoritmo converge correctamente.
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./notebooks"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../intro.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Neural Networks: XOR Training from Scratch</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="cap3_graficas.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Capitulo 3: Analisis grafico del proceso de entrenamiento</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <div class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+  <div class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav class="bd-toc-nav page-toc">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuracion-y-funciones-base">Configuracion y funciones base</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#epocas-1-y-2-reproduccion-para-obtener-parametros-de-partida">Epocas 1 y 2 — reproduccion para obtener parametros de partida</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tercera-epoca-forward-pass-detallado">Tercera epoca — Forward pass detallado</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#backpropagation-errores-locales-y-gradientes">Backpropagation — errores locales y gradientes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#actualizacion-de-parametros">Actualizacion de parametros</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tabla-comparativa-epocas-1-2-y-3">Tabla comparativa — epocas 1, 2 y 3</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Maestría en Estadística Aplicada — Universidad del Norte
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2022.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script src="../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b"></script>
+<script src="../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
